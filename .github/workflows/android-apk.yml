@@ -1,0 +1,47 @@
+name: 智连安卓 APK 自动编译
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 获取源码
+        uses: actions/checkout@v4
+
+      - name: 安装 Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: 安装 Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: 解压智连源码
+        run: |
+          mkdir source
+          unzip -q zhilian_android_v0.7.0_github_build.zip -d source
+          cd source/zhilian_android_v0.7.0
+          flutter create . --platforms=android --project-name zhilian
+          flutter pub get
+
+      - name: 编译安卓 APK
+        run: |
+          cd source/zhilian_android_v0.7.0
+          flutter build apk --release
+
+      - name: 保存 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: 智连安卓安装包
+          path: source/zhilian_android_v0.7.0/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
