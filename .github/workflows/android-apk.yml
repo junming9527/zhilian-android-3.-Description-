@@ -37,6 +37,7 @@ jobs:
       - name: 编译安卓 APK
         run: |
           cd source/zhilian_android_v0.7.0
+          sed -i 's/CardTheme(/CardThemeData(/g' lib/main.dart
           flutter build apk --release
 
       - name: 保存 APK
